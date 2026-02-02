@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------------------
+# CopyQ-NG  — default application configuration
+# ---------------------------------------------------------------------------
+# This file mirrors the full AppSettings hierarchy.  Environment variables
+# (see .env.example) override every value here at startup.
+# ---------------------------------------------------------------------------
+
+app:
+  name: CopyQ-NG
+  version: 0.1.0
+  data_dir: ~/.copyqng
+
+logging:
+  level: INFO          # DEBUG | INFO | WARNING | ERROR | CRITICAL
+  format: json         # json | console
+
+database:
+  url: sqlite+aiosqlite:///~/.copyqng/copyqng.db
+  pool_size: 5
+  echo: false
+  pool_pre_ping: true
+
+ai:
+  backend: disabled    # ollama | openai | anthropic | disabled
+  model_name: gpt-4o-mini
+  base_url: null
+  local_only: false
+  max_retries: 3
+
+search:
+  index_dir: ~/.copyqng/search_index
+  semantic_enabled: false
+  model_name: all-MiniLM-L6-v2
+
+security:
+  encryption_enabled: true
+  vault_enabled: false
+  auto_clear_enabled: true
+
+ui:
+  theme: auto          # dark | light | auto
+  language: en
+  default_view: list   # list | grid
+
+clipboard:
+  monitoring_enabled: true
+  monitor_interval_ms: 50
+  max_item_size_kb: 10240

@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Poetry
+poetry.lock
+
+# Build / packaging
+dist/
+build/
+*.egg-info/
+wheels/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment
+.env
+
+# mypy
+.mypy_cache/
+
+# pytest / coverage
+.pytest_cache/
+htmlcov/
+.coverage
+
+# CopyQ-NG runtime data
+~/.copyqng/
+
+# Sphinx build
+docs/_build/
+
+# PyInstaller
+*.spec.bak

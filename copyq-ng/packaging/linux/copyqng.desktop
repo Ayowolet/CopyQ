@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CopyQ-NG
+Comment=Next-generation clipboard manager
+Exec=copyq-ng
+Icon=copyq-ng
+Terminal=false
+Categories=Utility;
+StartupNotify=true
+StartupWMClass=CopyQ-NG
