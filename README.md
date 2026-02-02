@@ -49,8 +49,8 @@ poetry run ruff check --fix src/
 
 ## Sprint 1 Status
 
-✅ Phase 1: Project Foundation - In Progress
-⬜ Phase 2: Data Storage Layer
+✅ Phase 1: Project Foundation - Complete
+✅ Phase 2: Data Storage Layer - Complete
 ⬜ Phase 3: Core Clipboard Logic
 ⬜ Phase 4: Security & Privacy
 ⬜ Phase 5: Command-Line Interface
