@@ -304,7 +304,7 @@ class ItemRepository:
 
         if load_data:
             stmt = select(ClipboardItem).where(ClipboardItem.id == item_id).options(joinedload(ClipboardItem.data))
-            return self.session.execute(stmt).scalar_one_or_none()
+            return self.session.execute(stmt).unique().scalar_one_or_none()
         else:
             return self.session.get(ClipboardItem, item_id)
 
