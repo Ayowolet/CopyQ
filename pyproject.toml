@@ -1,0 +1,192 @@
+[tool.poetry]
+name = "copyq-ng"
+version = "1.0.0"
+description = "Modern Python-based clipboard manager with advanced features"
+authors = ["CopyQ-NG Team"]
+license = "GPL-3.0"
+readme = "README.md"
+packages = [{include = "copyqng", from = "src"}]
+homepage = "https://github.com/Ayowolet/copyq-ng"
+repository = "https://github.com/Ayowolet/copyq-ng"
+keywords = ["clipboard", "manager", "productivity", "automation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Desktop Environment",
+    "Topic :: Utilities",
+]
+
+[tool.poetry.dependencies]
+python = ">=3.11,<3.13"
+
+# GUI Framework
+PyQt6 = "^6.6.0"
+PyQt6-WebEngine = "^6.6.0"
+
+# Database and ORM
+SQLAlchemy = "^2.0.0"
+alembic = "^1.13.0"
+aiosqlite = "^0.19.0"
+
+# Configuration and Settings
+pydantic = "^2.5.0"
+pydantic-settings = "^2.1.0"
+python-dotenv = "^1.0.0"
+PyYAML = "^6.0.1"
+toml = "^0.10.2"
+
+# Logging
+structlog = "^24.1.0"
+colorama = "^0.4.6"
+
+# CLI
+click = "^8.1.7"
+rich = "^13.7.0"
+
+# Clipboard and System Integration
+pyperclip = "^1.8.2"
+pyobjc-framework-Cocoa = {version = "^10.1", markers = "sys_platform == 'darwin'"}
+pyobjc-framework-LocalAuthentication = {version = "^10.1", markers = "sys_platform == 'darwin'"}
+psutil = "^5.9.6"
+pynput = "^1.7.6"
+
+# Security
+cryptography = "^41.0.7"
+keyring = "^24.3.0"
+
+# Content Processing
+Pillow = "^10.1.0"
+Pygments = "^2.17.2"
+markdown = "^3.5.1"
+rapidfuzz = "^3.5.2"
+PyMuPDF = "^1.23.8"
+
+# Utilities
+httpx = "^0.25.2"
+python-dateutil = "^2.8.2"
+
+[tool.poetry.group.dev.dependencies]
+# Testing
+pytest = "^7.4.3"
+pytest-cov = "^4.1.0"
+pytest-asyncio = "^0.21.1"
+pytest-qt = "^4.3.1"
+pytest-benchmark = "^4.0.0"
+
+# Type Checking and Linting
+mypy = "^1.8.0"
+ruff = "^0.1.9"
+black = "^23.12.1"
+
+# Pre-commit
+pre-commit = "^3.6.0"
+
+# Documentation
+sphinx = "^7.2.6"
+sphinx-rtd-theme = "^2.0.0"
+myst-parser = "^2.0.0"
+
+# Build and Packaging
+PyInstaller = "^6.3.0"
+
+[tool.poetry.scripts]
+copyqng = "copyqng.__main__:main"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+  # directories
+  \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | build
+  | dist
+)/
+'''
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "N",   # pep8-naming
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "E501",  # line too long (handled by black)
+    "B008",  # do not perform function calls in argument defaults
+    "C901",  # too complex
+]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]  # imported but unused
+"tests/*" = ["S101"]  # use of assert detected
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+follow_imports = "normal"
+ignore_missing_imports = false
+
+[[tool.mypy.overrides]]
+module = [
+    "pyperclip.*",
+    "pynput.*",
+    "fitz.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q --strict-markers --cov=copyqng --cov-report=term-missing --cov-report=html"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "ui: marks tests as UI tests",
+]
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["*/tests/*", "*/test_*.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
