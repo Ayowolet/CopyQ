@@ -217,6 +217,78 @@ class Settings(BaseSettings):
         description="Enable SQLite WAL mode for better concurrency",
     )
 
+    # Cloud Sync Settings
+    enable_sync: bool = Field(
+        default=False,
+        description="Enable cloud synchronization",
+    )
+    sync_server_url: str = Field(
+        default="https://sync.copyqng.com",
+        description="Sync server URL",
+    )
+    sync_interval_seconds: int = Field(
+        default=300,  # 5 minutes
+        ge=60,
+        description="Automatic sync interval in seconds",
+    )
+    sync_on_change: bool = Field(
+        default=True,
+        description="Sync immediately on local changes",
+    )
+
+    # Bandwidth Settings
+    sync_upload_rate_kbps: int = Field(
+        default=1024,  # 1 MB/s
+        ge=64,
+        description="Upload bandwidth limit in KB/s",
+    )
+    sync_download_rate_kbps: int = Field(
+        default=2048,  # 2 MB/s
+        ge=64,
+        description="Download bandwidth limit in KB/s",
+    )
+
+    # Sync Behavior
+    sync_max_retries: int = Field(
+        default=5,
+        ge=1,
+        description="Maximum retry attempts for failed syncs",
+    )
+    sync_conflict_resolution: str = Field(
+        default="manual",
+        description="Conflict resolution strategy: manual, local_wins, server_wins",
+    )
+    sync_history_retention_days: int = Field(
+        default=30,
+        ge=1,
+        description="Number of days to retain sync history",
+    )
+
+    # Selective Sync
+    sync_tabs: list[str] = Field(
+        default_factory=list,
+        description="List of tab names to sync (empty = all tabs)",
+    )
+    sync_exclude_large_items: bool = Field(
+        default=True,
+        description="Exclude items larger than threshold from sync",
+    )
+    sync_max_item_size_mb: int = Field(
+        default=10,
+        ge=1,
+        description="Maximum item size for sync in MB",
+    )
+
+    # Security
+    sync_encryption_enabled: bool = Field(
+        default=True,
+        description="Enable end-to-end encryption (should always be True)",
+    )
+    sync_verify_checksums: bool = Field(
+        default=True,
+        description="Verify data integrity with checksums",
+    )
+
     @field_validator("theme")
     @classmethod
     def validate_theme(cls, v: str) -> str:
@@ -243,6 +315,15 @@ class Settings(BaseSettings):
         allowed = ["right", "bottom"]
         if v.lower() not in allowed:
             raise ValueError(f"Preview position must be one of {allowed}")
+        return v.lower()
+
+    @field_validator("sync_conflict_resolution")
+    @classmethod
+    def validate_sync_conflict_resolution(cls, v: str) -> str:
+        """Validate sync conflict resolution strategy."""
+        allowed = ["manual", "local_wins", "server_wins"]
+        if v.lower() not in allowed:
+            raise ValueError(f"Sync conflict resolution must be one of {allowed}")
         return v.lower()
 
     @field_validator("database_path", "external_data_path", "log_file_path")
