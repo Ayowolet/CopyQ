@@ -54,7 +54,7 @@ poetry run ruff check --fix src/
 ✅ Phase 3: Core Clipboard Logic - Complete
 ✅ Phase 4: Security & Privacy - Complete
 ✅ Phase 5: Command-Line Interface - Complete
-⬜ Phase 6: PyQt6 GUI
+✅ Phase 6: PyQt6 GUI - Complete
 ⬜ Phase 7: Automation & Shortcuts
 ⬜ Phase 8: Advanced Features
 ⬜ Phase 9: Testing & Quality
@@ -62,7 +62,7 @@ poetry run ruff check --fix src/
 ⬜ Phase 11: Packaging & Distribution
 ⬜ Phase 12: Final Validation
 
-### Progress: 5/12 Phases Complete (42%)
+### Progress: 6/12 Phases Complete (50%)
 
 ## License
 
