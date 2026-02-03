@@ -6,7 +6,6 @@ Provides an interactive shell with command history, autocomplete, and colored ou
 import cmd
 import readline
 import sys
-from typing import List, Optional
 
 import click
 
@@ -157,7 +156,7 @@ Type 'help <command>' for help on a specific command.
         click.echo()  # New line
         return self.do_exit(arg)
 
-    def completedefault(self, text: str, line: str, begidx: int, endidx: int) -> List[str]:
+    def completedefault(self, text: str, line: str, begidx: int, endidx: int) -> list[str]:
         """Tab completion for commands."""
         # Get list of available commands
         commands = [name[3:] for name in dir(self) if name.startswith("do_")]
@@ -168,7 +167,7 @@ Type 'help <command>' for help on a specific command.
         else:
             return [cmd for cmd in commands if cmd.startswith(text)]
 
-    def _parse_args(self, arg: str) -> List[str]:
+    def _parse_args(self, arg: str) -> list[str]:
         """Parse command arguments."""
         import shlex
 
@@ -178,7 +177,7 @@ Type 'help <command>' for help on a specific command.
             # If parsing fails, split by spaces
             return arg.split()
 
-    def _run_cli_command(self, args: List[str]) -> None:
+    def _run_cli_command(self, args: list[str]) -> None:
         """Run a CLI command and handle errors."""
         try:
             # Create a context with json_output=False for REPL

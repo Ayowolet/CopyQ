@@ -12,9 +12,9 @@ Each repository provides a clean interface to the database models.
 import hashlib
 from datetime import datetime
 from pathlib import Path
-from typing import List, Optional
+from typing import Any, Optional
 
-from sqlalchemy import and_, desc, or_, select
+from sqlalchemy import and_, desc, select
 from sqlalchemy.orm import Session, joinedload
 
 from copyqng.config.settings import get_settings
@@ -43,12 +43,12 @@ class TabRepository:
             self.session = get_session().__enter__()
         return self
 
-    def __exit__(self, *args: any) -> None:
+    def __exit__(self, *args: Any) -> None:
         """Context manager exit."""
         if self._owns_session and self.session:
             self.session.__exit__(*args)
 
-    def create(self, name: str, icon: Optional[str] = None, **kwargs: any) -> Tab:
+    def create(self, name: str, icon: Optional[str] = None, **kwargs: Any) -> Tab:
         """Create a new tab.
 
         Args:
@@ -94,7 +94,7 @@ class TabRepository:
         stmt = select(Tab).where(Tab.name == name)
         return self.session.execute(stmt).scalar_one_or_none()
 
-    def list_all(self) -> List[Tab]:
+    def list_all(self) -> list[Tab]:
         """Get all tabs ordered by creation date.
 
         Returns:
@@ -105,7 +105,7 @@ class TabRepository:
         stmt = select(Tab).order_by(Tab.created_at)
         return list(self.session.execute(stmt).scalars().all())
 
-    def update(self, tab_id: int, **kwargs: any) -> Optional[Tab]:
+    def update(self, tab_id: int, **kwargs: Any) -> Optional[Tab]:
         """Update tab attributes.
 
         Args:
@@ -162,7 +162,7 @@ class ItemRepository:
             self.session = get_session().__enter__()
         return self
 
-    def __exit__(self, *args: any) -> None:
+    def __exit__(self, *args: Any) -> None:
         """Context manager exit."""
         if self._owns_session and self.session:
             self.session.__exit__(*args)
@@ -255,7 +255,7 @@ class ItemRepository:
         data: dict[str, bytes],
         source_app: Optional[str] = None,
         source_window_title: Optional[str] = None,
-        **kwargs: any,
+        **kwargs: Any,
     ) -> ClipboardItem:
         """Create a new clipboard item.
 
@@ -303,7 +303,11 @@ class ItemRepository:
             return None
 
         if load_data:
-            stmt = select(ClipboardItem).where(ClipboardItem.id == item_id).options(joinedload(ClipboardItem.data))
+            stmt = (
+                select(ClipboardItem)
+                .where(ClipboardItem.id == item_id)
+                .options(joinedload(ClipboardItem.data))
+            )
             return self.session.execute(stmt).unique().scalar_one_or_none()
         else:
             return self.session.get(ClipboardItem, item_id)
@@ -345,7 +349,7 @@ class ItemRepository:
         tab_id: int,
         limit: Optional[int] = None,
         offset: int = 0,
-    ) -> List[ClipboardItem]:
+    ) -> list[ClipboardItem]:
         """Get items in a tab.
 
         Args:
@@ -359,7 +363,11 @@ class ItemRepository:
         if not self.session:
             return []
 
-        stmt = select(ClipboardItem).where(ClipboardItem.tab_id == tab_id).order_by(desc(ClipboardItem.created_at))
+        stmt = (
+            select(ClipboardItem)
+            .where(ClipboardItem.tab_id == tab_id)
+            .order_by(desc(ClipboardItem.created_at))
+        )
 
         if offset:
             stmt = stmt.offset(offset)
@@ -374,7 +382,7 @@ class ItemRepository:
         tab_id: Optional[int] = None,
         mime_type: Optional[str] = None,
         limit: int = 100,
-    ) -> List[ClipboardItem]:
+    ) -> list[ClipboardItem]:
         """Search for items.
 
         Args:
@@ -443,7 +451,7 @@ class TagRepository:
             self.session = get_session().__enter__()
         return self
 
-    def __exit__(self, *args: any) -> None:
+    def __exit__(self, *args: Any) -> None:
         """Context manager exit."""
         if self._owns_session and self.session:
             self.session.__exit__(*args)
@@ -489,7 +497,7 @@ class TagRepository:
             return True
         return False
 
-    def get_item_tags(self, item_id: int) -> List[str]:
+    def get_item_tags(self, item_id: int) -> list[str]:
         """Get all tags for an item.
 
         Args:
@@ -519,7 +527,7 @@ class NoteRepository:
             self.session = get_session().__enter__()
         return self
 
-    def __exit__(self, *args: any) -> None:
+    def __exit__(self, *args: Any) -> None:
         """Context manager exit."""
         if self._owns_session and self.session:
             self.session.__exit__(*args)
@@ -542,7 +550,7 @@ class NoteRepository:
         logger.info("note_added", item_id=item_id, note_id=item_note.id)
         return item_note
 
-    def get_item_notes(self, item_id: int) -> List[ItemNote]:
+    def get_item_notes(self, item_id: int) -> list[ItemNote]:
         """Get all notes for an item.
 
         Args:

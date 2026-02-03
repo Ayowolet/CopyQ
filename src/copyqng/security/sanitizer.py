@@ -7,7 +7,7 @@ This module provides:
 """
 
 import re
-from typing import List, Optional, Set
+from typing import Optional
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 import psutil
@@ -144,7 +144,7 @@ def sanitize_text(text: str) -> str:
     return sanitized
 
 
-def detect_sensitive_patterns(text: str) -> List[str]:
+def detect_sensitive_patterns(text: str) -> list[str]:
     """Detect sensitive patterns in text.
 
     Args:
@@ -170,10 +170,14 @@ def detect_sensitive_patterns(text: str) -> List[str]:
         if re.search(r"(?:password|passwd|pwd)\s*[:=]\s*\S+", text, re.IGNORECASE):
             detected.append("password")
 
-        if re.search(r"(?:api[_-]?key|token|secret)\s*[:=]\s*['\"]?[\w-]{20,}", text, re.IGNORECASE):
+        if re.search(
+            r"(?:api[_-]?key|token|secret)\s*[:=]\s*['\"]?[\w-]{20,}", text, re.IGNORECASE
+        ):
             detected.append("api_key")
 
-        if re.search(r"\b(?:0x[a-fA-F0-9]{40}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[a-z0-9]{39,87})\b", text):
+        if re.search(
+            r"\b(?:0x[a-fA-F0-9]{40}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[a-z0-9]{39,87})\b", text
+        ):
             detected.append("crypto_address")
 
     return detected
@@ -315,7 +319,7 @@ class ContentSanitizer:
             return sanitize_clipboard_data(data)
         return data
 
-    def detect_sensitive(self, text: str) -> List[str]:
+    def detect_sensitive(self, text: str) -> list[str]:
         """Detect sensitive content patterns.
 
         Args:

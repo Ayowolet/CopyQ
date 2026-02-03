@@ -7,8 +7,8 @@ This module provides automatic clearing of clipboard items based on:
 """
 
 import asyncio
-from datetime import datetime, timedelta, timezone
-from typing import List, Optional
+from datetime import UTC, datetime, timedelta
+from typing import Optional
 
 from copyqng.config.settings import get_settings
 from copyqng.core.item_manager import get_item_manager
@@ -57,8 +57,8 @@ class TimeBasedAutoClearRule(AutoClearRule):
         if self.minutes <= 0:
             return False
 
-        now = datetime.now(timezone.utc)
-        age = now - item.created_at.replace(tzinfo=timezone.utc)
+        now = datetime.now(UTC)
+        age = now - item.created_at.replace(tzinfo=UTC)
 
         return age > timedelta(minutes=self.minutes)
 
@@ -97,7 +97,7 @@ class ContentBasedAutoClearRule(AutoClearRule):
 class AppBasedAutoClearRule(AutoClearRule):
     """Application-based auto-clear rule."""
 
-    def __init__(self, app_names: List[str]) -> None:
+    def __init__(self, app_names: list[str]) -> None:
         """Initialize app-based rule.
 
         Args:
@@ -127,7 +127,7 @@ class AutoClearManager:
         """Initialize auto-clear manager."""
         self.settings = get_settings()
         self.item_manager = get_item_manager()
-        self.rules: List[AutoClearRule] = []
+        self.rules: list[AutoClearRule] = []
         self._running = False
         self._task: Optional[asyncio.Task] = None
 

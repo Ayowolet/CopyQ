@@ -4,15 +4,11 @@ import sys
 from typing import Optional
 
 from PyQt6.QtCore import Qt, QTimer
-from PyQt6.QtGui import QAction, QIcon, QKeySequence
+from PyQt6.QtGui import QAction, QKeySequence
 from PyQt6.QtWidgets import (
     QApplication,
-    QHBoxLayout,
     QMainWindow,
-    QMenu,
-    QMenuBar,
     QSplitter,
-    QStatusBar,
     QToolBar,
     QVBoxLayout,
     QWidget,

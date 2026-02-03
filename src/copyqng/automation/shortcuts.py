@@ -1,10 +1,10 @@
 """Global keyboard shortcuts using pynput."""
 
 import sys
-from typing import Callable, Dict, Optional
+from collections.abc import Callable
+from typing import Optional
 
 from pynput import keyboard
-from pynput.keyboard import Key, KeyCode
 
 from copyqng.config.settings import get_settings
 from copyqng.utils.logger import get_logger
@@ -18,7 +18,7 @@ class ShortcutManager:
     def __init__(self) -> None:
         """Initialize shortcut manager."""
         self.settings = get_settings()
-        self.shortcuts: Dict[str, Callable] = {}
+        self.shortcuts: dict[str, Callable] = {}
         self.listener: Optional[keyboard.GlobalHotKeys] = None
         self._running = False
 

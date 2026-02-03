@@ -14,7 +14,7 @@ This module provides regex-based content classification for clipboard items:
 
 import re
 from enum import Enum
-from typing import List, Optional, Set
+from typing import Optional
 
 
 class ContentType(Enum):
@@ -37,6 +37,7 @@ class ContentType(Enum):
     COLOR_CODE = "color_code"
     DATE = "date"
     TIME = "time"
+    SENSITIVE = "sensitive"
 
 
 # Regex patterns for content detection
@@ -45,48 +46,32 @@ PATTERNS = {
         r"https?://(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b"
         r"(?:[-a-zA-Z0-9()@:%_\+.~#?&/=]*)"
     ),
-    ContentType.EMAIL: re.compile(
-        r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"
-    ),
-    ContentType.PHONE: re.compile(
-        r"(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b"
-    ),
-    ContentType.FILE_PATH: re.compile(
-        r"(?:[a-zA-Z]:)?(?:[/\\][^/\\<>:\"|?*\n\r]+)+"
-    ),
+    ContentType.EMAIL: re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"),
+    ContentType.PHONE: re.compile(r"(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b"),
+    ContentType.FILE_PATH: re.compile(r"(?:[a-zA-Z]:)?(?:[/\\][^/\\<>:\"|?*\n\r]+)+"),
     ContentType.IP_ADDRESS: re.compile(
         r"\b(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}"
         r"(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\b"
     ),
-    ContentType.CREDIT_CARD: re.compile(
-        r"\b(?:\d{4}[-\s]?){3}\d{4}\b"
-    ),
+    ContentType.CREDIT_CARD: re.compile(r"\b(?:\d{4}[-\s]?){3}\d{4}\b"),
     ContentType.CRYPTO_ADDRESS: re.compile(
         r"\b(?:0x[a-fA-F0-9]{40}|"  # Ethereum
         r"[13][a-km-zA-HJ-NP-Z1-9]{25,34}|"  # Bitcoin
         r"bc1[a-z0-9]{39,87})\b"  # Bitcoin Bech32
     ),
-    ContentType.HEX_VALUE: re.compile(
-        r"\b0x[a-fA-F0-9]+\b"
-    ),
+    ContentType.HEX_VALUE: re.compile(r"\b0x[a-fA-F0-9]+\b"),
     ContentType.UUID: re.compile(
-        r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-"
-        r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"
+        r"\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-" r"[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b"
     ),
-    ContentType.COLOR_CODE: re.compile(
-        r"#[0-9a-fA-F]{3,8}\b"
-    ),
+    ContentType.COLOR_CODE: re.compile(r"#[0-9a-fA-F]{3,8}\b"),
     ContentType.DATE: re.compile(
-        r"\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b|"
-        r"\b\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\b"
+        r"\b\d{4}[-/]\d{1,2}[-/]\d{1,2}\b|" r"\b\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\b"
     ),
-    ContentType.TIME: re.compile(
-        r"\b\d{1,2}:\d{2}(?::\d{2})?(?:\s?[AP]M)?\b"
-    ),
+    ContentType.TIME: re.compile(r"\b\d{1,2}:\d{2}(?::\d{2})?(?:\s?[AP]M)?\b"),
 }
 
 
-def detect_content_types(text: str) -> Set[ContentType]:
+def detect_content_types(text: str) -> set[ContentType]:
     """Detect content types in text using regex patterns.
 
     Args:
@@ -355,7 +340,9 @@ def detect_language(text: str) -> Optional[str]:
     # Score each language
     scores = {}
     for lang, patterns in language_patterns.items():
-        score = sum(1 for pattern in patterns if re.search(pattern, text, re.MULTILINE | re.IGNORECASE))
+        score = sum(
+            1 for pattern in patterns if re.search(pattern, text, re.MULTILINE | re.IGNORECASE)
+        )
         if score > 0:
             scores[lang] = score
 
@@ -363,7 +350,7 @@ def detect_language(text: str) -> Optional[str]:
         return None
 
     # Return language with highest score
-    return max(scores, key=scores.get)
+    return max(scores, key=lambda k: scores[k])
 
 
 def get_content_summary(text: str, max_length: int = 100) -> str:
@@ -396,7 +383,7 @@ def get_content_summary(text: str, max_length: int = 100) -> str:
     return truncated + "..."
 
 
-def extract_urls(text: str) -> List[str]:
+def extract_urls(text: str) -> list[str]:
     """Extract all URLs from text.
 
     Args:
@@ -412,7 +399,7 @@ def extract_urls(text: str) -> List[str]:
     return pattern.findall(text)
 
 
-def extract_emails(text: str) -> List[str]:
+def extract_emails(text: str) -> list[str]:
     """Extract all email addresses from text.
 
     Args:

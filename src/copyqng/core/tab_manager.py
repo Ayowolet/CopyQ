@@ -7,10 +7,9 @@ This module provides high-level tab management:
 - Default tab initialization
 """
 
-from typing import List, Optional
+from typing import Optional
 
 from copyqng.config.settings import get_settings
-from copyqng.storage.database import get_session
 from copyqng.storage.models import Tab
 from copyqng.storage.repositories import TabRepository
 from copyqng.utils.logger import get_logger
@@ -149,7 +148,7 @@ class TabManager:
             logger.info("tab_renamed", old_name=old_name, new_name=new_name)
             return True
 
-    def list_tabs(self) -> List[Tab]:
+    def list_tabs(self) -> list[Tab]:
         """Get all tabs.
 
         Returns:

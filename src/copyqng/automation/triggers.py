@@ -1,9 +1,10 @@
 """Event trigger system for automation."""
 
 import importlib.util
+from collections.abc import Callable
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Optional
 
 from copyqng.config.settings import get_settings
 from copyqng.utils.logger import get_logger
@@ -45,7 +46,7 @@ class Trigger:
         self.action = action
         self.enabled = enabled
 
-    def execute(self, event_data: Dict[str, Any]) -> None:
+    def execute(self, event_data: dict[str, Any]) -> None:
         """Execute trigger action.
 
         Args:
@@ -74,7 +75,7 @@ class TriggerManager:
     def __init__(self) -> None:
         """Initialize trigger manager."""
         self.settings = get_settings()
-        self.triggers: Dict[TriggerEvent, List[Trigger]] = {event: [] for event in TriggerEvent}
+        self.triggers: dict[TriggerEvent, list[Trigger]] = {event: [] for event in TriggerEvent}
 
         # Load scripts from config directory
         self._load_scripts()
@@ -101,7 +102,7 @@ class TriggerManager:
 
         logger.info("trigger_removed", name=name)
 
-    def emit_event(self, event: TriggerEvent, event_data: Optional[Dict[str, Any]] = None) -> None:
+    def emit_event(self, event: TriggerEvent, event_data: Optional[dict[str, Any]] = None) -> None:
         """Emit an event and execute all matching triggers.
 
         Args:

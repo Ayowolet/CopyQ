@@ -8,16 +8,14 @@ This module provides:
 - Async support (optional)
 """
 
-import asyncio
+from collections.abc import AsyncGenerator, Generator
 from contextlib import contextmanager
-from pathlib import Path
-from typing import AsyncGenerator, Generator, Optional
+from typing import Optional
 
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import StaticPool
 
 from copyqng.config.settings import get_settings
 from copyqng.storage.models import Base

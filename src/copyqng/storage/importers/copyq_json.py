@@ -10,8 +10,9 @@ Or use CopyQ's File > Export menu with JSON format.
 
 import base64
 import json
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Optional
 
 from copyqng.storage.repositories import ItemRepository, TabRepository
 from copyqng.utils.logger import get_logger
@@ -40,7 +41,7 @@ class CopyQJSONImporter:
         self,
         file_path: Path,
         progress_callback: Optional[Callable[[int, int, str], None]] = None,
-    ) -> Dict[str, int]:
+    ) -> dict[str, int]:
         """Import clipboard data from JSON file.
 
         Args:
@@ -59,16 +60,16 @@ class CopyQJSONImporter:
 
         logger.info("import_started", file_path=str(file_path))
 
-        with open(file_path, "r", encoding="utf-8") as f:
+        with open(file_path, encoding="utf-8") as f:
             data = json.load(f)
 
         return self.import_from_dict(data, progress_callback)
 
     def import_from_dict(
         self,
-        data: Dict[str, Any],
+        data: dict[str, Any],
         progress_callback: Optional[Callable[[int, int, str], None]] = None,
-    ) -> Dict[str, int]:
+    ) -> dict[str, int]:
         """Import clipboard data from dictionary.
 
         Args:
@@ -107,7 +108,7 @@ class CopyQJSONImporter:
         logger.info("import_completed", **stats)
         return stats
 
-    def _find_tabs_in_data(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def _find_tabs_in_data(self, data: dict[str, Any]) -> list[dict[str, Any]]:
         """Try to find tabs in various CopyQ export formats.
 
         Args:
@@ -125,8 +126,8 @@ class CopyQJSONImporter:
 
     def _import_tab(
         self,
-        tab_data: Dict[str, Any],
-        stats: Dict[str, int],
+        tab_data: dict[str, Any],
+        stats: dict[str, int],
         progress_callback: Optional[Callable[[int, int, str], None]],
         tab_idx: int,
         total_tabs: int,
@@ -188,8 +189,8 @@ class CopyQJSONImporter:
     def _import_item(
         self,
         tab_id: int,
-        item_data: Dict[str, Any],
-        stats: Dict[str, int],
+        item_data: dict[str, Any],
+        stats: dict[str, int],
     ) -> None:
         """Import a single clipboard item.
 
@@ -245,7 +246,7 @@ class CopyQJSONImporter:
         self,
         json_string: str,
         progress_callback: Optional[Callable[[int, int, str], None]] = None,
-    ) -> Dict[str, int]:
+    ) -> dict[str, int]:
         """Import clipboard data from JSON string.
 
         Args:
@@ -265,7 +266,7 @@ class CopyQJSONImporter:
 def import_copyq_json(
     file_path: Path,
     progress_callback: Optional[Callable[[int, int, str], None]] = None,
-) -> Dict[str, int]:
+) -> dict[str, int]:
     """Convenience function to import CopyQ JSON export.
 
     Args:

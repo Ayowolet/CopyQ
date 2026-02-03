@@ -15,7 +15,7 @@ from copyqng.config.settings import get_settings
 from copyqng.core.item_manager import get_item_manager
 from copyqng.core.tab_manager import get_tab_manager
 from copyqng.storage.importers.copyq_json import import_copyq_json
-from copyqng.storage.repositories import ItemRepository, TabRepository
+from copyqng.storage.repositories import ItemRepository
 from copyqng.utils.logger import get_logger
 
 logger = get_logger(__name__)

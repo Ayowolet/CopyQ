@@ -11,8 +11,8 @@ This module provides clipboard monitoring functionality:
 import asyncio
 import hashlib
 import sys
-from datetime import datetime
-from typing import Callable, Dict, Optional
+from collections.abc import Callable
+from typing import Optional
 
 import pyperclip
 
@@ -28,6 +28,7 @@ _has_appkit = False
 if _platform == "darwin":
     try:
         from AppKit import NSPasteboard, NSPasteboardTypeString, NSStringPboardType
+
         _has_appkit = True
     except ImportError:
         logger.warning("appkit_not_available_using_pyperclip")
@@ -38,7 +39,7 @@ class ClipboardMonitor:
 
     def __init__(
         self,
-        on_change: Optional[Callable[[Dict[str, bytes], Dict[str, str]], None]] = None,
+        on_change: Optional[Callable[[dict[str, bytes], dict[str, str]], None]] = None,
         check_interval_ms: Optional[int] = None,
     ) -> None:
         """Initialize clipboard monitor.
@@ -149,7 +150,7 @@ class ClipboardMonitor:
             logger.error("clipboard_check_failed", error=str(e))
             return False
 
-    def get_clipboard_data(self) -> tuple[Dict[str, bytes], Dict[str, str]]:
+    def get_clipboard_data(self) -> tuple[dict[str, bytes], dict[str, str]]:
         """Get clipboard data with all available MIME types.
 
         Returns:
@@ -157,8 +158,8 @@ class ClipboardMonitor:
             data: {mime_type: content_bytes}
             metadata: {key: value} (source_app, etc.)
         """
-        data: Dict[str, bytes] = {}
-        metadata: Dict[str, str] = {}
+        data: dict[str, bytes] = {}
+        metadata: dict[str, str] = {}
 
         if _has_appkit and _platform == "darwin":
             # Use macOS NSPasteboard for better MIME type detection
@@ -184,7 +185,7 @@ class ClipboardMonitor:
 
         return False
 
-    def _get_basic_clipboard(self) -> Dict[str, bytes]:
+    def _get_basic_clipboard(self) -> dict[str, bytes]:
         """Get basic clipboard content using pyperclip.
 
         Returns:
@@ -199,14 +200,14 @@ class ClipboardMonitor:
 
         return {}
 
-    def _get_macos_clipboard(self) -> tuple[Dict[str, bytes], Dict[str, str]]:
+    def _get_macos_clipboard(self) -> tuple[dict[str, bytes], dict[str, str]]:
         """Get clipboard content from macOS NSPasteboard.
 
         Returns:
             Tuple of (data dict, metadata dict)
         """
-        data: Dict[str, bytes] = {}
-        metadata: Dict[str, str] = {}
+        data: dict[str, bytes] = {}
+        metadata: dict[str, str] = {}
 
         try:
             pasteboard = NSPasteboard.generalPasteboard()
@@ -261,7 +262,7 @@ class ClipboardMonitor:
 
         return data, metadata
 
-    def set_clipboard_data(self, data: Dict[str, bytes]) -> bool:
+    def set_clipboard_data(self, data: dict[str, bytes]) -> bool:
         """Set clipboard content.
 
         Args:
@@ -282,7 +283,7 @@ class ClipboardMonitor:
             logger.error("clipboard_write_failed", error=str(e))
             return False
 
-    def _set_basic_clipboard(self, data: Dict[str, bytes]) -> bool:
+    def _set_basic_clipboard(self, data: dict[str, bytes]) -> bool:
         """Set basic clipboard content using pyperclip.
 
         Args:
@@ -300,7 +301,7 @@ class ClipboardMonitor:
 
         return False
 
-    def _set_macos_clipboard(self, data: Dict[str, bytes]) -> bool:
+    def _set_macos_clipboard(self, data: dict[str, bytes]) -> bool:
         """Set clipboard content on macOS NSPasteboard.
 
         Args:
@@ -349,7 +350,7 @@ class ClipboardMonitor:
             logger.error("macos_clipboard_write_failed", error=str(e))
             return False
 
-    def _calculate_hash(self, data: Dict[str, bytes]) -> str:
+    def _calculate_hash(self, data: dict[str, bytes]) -> str:
         """Calculate hash of clipboard data for change detection.
 
         Args:
@@ -380,7 +381,7 @@ class ClipboardMonitor:
 
 
 def create_monitor(
-    on_change: Optional[Callable[[Dict[str, bytes], Dict[str, str]], None]] = None,
+    on_change: Optional[Callable[[dict[str, bytes], dict[str, str]], None]] = None,
 ) -> ClipboardMonitor:
     """Create a clipboard monitor instance.
 

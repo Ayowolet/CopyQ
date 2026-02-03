@@ -2,7 +2,6 @@
 
 from typing import Optional
 
-from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QLabel,
     QTextEdit,
@@ -75,9 +74,7 @@ class PreviewPane(QWidget):
                     self.text_view.setPlainText(text)
 
                     # Update header
-                    self.header_label.setText(
-                        f"Preview - Item #{item_id} ({len(text)} chars)"
-                    )
+                    self.header_label.setText(f"Preview - Item #{item_id} ({len(text)} chars)")
 
                 elif "text/html" in item_data:
                     html = item_data["text/html"].decode("utf-8", errors="ignore")

@@ -11,11 +11,12 @@ import functools
 import logging
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Optional, TypeVar, cast
+from typing import Any, Optional, TypeVar, cast
 
 import structlog
-from structlog.types import FilteringBoundLogger, Processor, WrappedLogger
+from structlog.types import FilteringBoundLogger, Processor
 
 # Type variable for decorators
 F = TypeVar("F", bound=Callable[..., Any])
@@ -191,7 +192,6 @@ def log_async_performance(func: F) -> F:
         ... async def slow_async_operation():
         ...     await asyncio.sleep(1)
     """
-    import asyncio
 
     logger = get_logger(func.__module__)
 

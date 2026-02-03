@@ -1,12 +1,12 @@
 """Advanced search functionality for clipboard items."""
 
 from datetime import datetime
-from typing import List, Optional
+from typing import Optional
 
 from copyqng.core.item_manager import get_item_manager
 from copyqng.core.tab_manager import get_tab_manager
 from copyqng.storage.models import ClipboardItem
-from copyqng.storage.repositories import ItemRepository, TagRepository
+from copyqng.storage.repositories import ItemRepository
 from copyqng.utils.content_detection import ContentType, detect_content_types
 from copyqng.utils.logger import get_logger
 
@@ -20,7 +20,7 @@ class SearchFilter:
         self,
         query: Optional[str] = None,
         tab_name: Optional[str] = None,
-        tags: Optional[List[str]] = None,
+        tags: Optional[list[str]] = None,
         content_type: Optional[ContentType] = None,
         source_app: Optional[str] = None,
         is_pinned: Optional[bool] = None,
@@ -72,7 +72,7 @@ class SearchEngine:
         self,
         filter: SearchFilter,
         limit: int = 100,
-    ) -> List[ClipboardItem]:
+    ) -> list[ClipboardItem]:
         """Search for items matching filter criteria.
 
         Args:
@@ -153,7 +153,7 @@ class SearchEngine:
             logger.error("search_failed", error=str(e), exc_info=True)
             return []
 
-    def search_by_regex(self, pattern: str, limit: int = 100) -> List[ClipboardItem]:
+    def search_by_regex(self, pattern: str, limit: int = 100) -> list[ClipboardItem]:
         """Search using regular expression.
 
         Args:

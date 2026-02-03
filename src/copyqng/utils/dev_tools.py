@@ -3,7 +3,7 @@
 import json
 import subprocess
 import xml.dom.minidom
-from typing import Optional, Tuple
+from typing import Optional
 
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
@@ -15,7 +15,7 @@ from copyqng.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
-def highlight_code(code: str, language: Optional[str] = None) -> Tuple[str, str]:
+def highlight_code(code: str, language: Optional[str] = None) -> tuple[str, str]:
     """Highlight code with syntax coloring.
 
     Args:
@@ -56,7 +56,7 @@ def highlight_code(code: str, language: Optional[str] = None) -> Tuple[str, str]
         return f"<pre>{code}</pre>", "unknown"
 
 
-def format_python(code: str) -> Tuple[bool, str]:
+def format_python(code: str) -> tuple[bool, str]:
     """Format Python code using black.
 
     Args:
@@ -89,7 +89,7 @@ def format_python(code: str) -> Tuple[bool, str]:
         return False, str(e)
 
 
-def format_json(text: str, indent: int = 2) -> Tuple[bool, str]:
+def format_json(text: str, indent: int = 2) -> tuple[bool, str]:
     """Format JSON with indentation.
 
     Args:
@@ -113,7 +113,7 @@ def format_json(text: str, indent: int = 2) -> Tuple[bool, str]:
         return False, str(e)
 
 
-def format_xml(text: str) -> Tuple[bool, str]:
+def format_xml(text: str) -> tuple[bool, str]:
     """Format XML with indentation.
 
     Args:
@@ -138,7 +138,7 @@ def format_xml(text: str) -> Tuple[bool, str]:
         return False, str(e)
 
 
-def validate_json(text: str) -> Tuple[bool, str]:
+def validate_json(text: str) -> tuple[bool, str]:
     """Validate JSON syntax.
 
     Args:
@@ -157,7 +157,7 @@ def validate_json(text: str) -> Tuple[bool, str]:
         return False, str(e)
 
 
-def validate_xml(text: str) -> Tuple[bool, str]:
+def validate_xml(text: str) -> tuple[bool, str]:
     """Validate XML syntax.
 
     Args:

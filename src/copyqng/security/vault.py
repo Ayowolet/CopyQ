@@ -12,11 +12,10 @@ import hashlib
 import secrets
 from typing import Optional
 
+import keyring
+from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-from cryptography.hazmat.primitives import hashes
-
-import keyring
 
 from copyqng.config.settings import get_settings
 from copyqng.utils.logger import get_logger

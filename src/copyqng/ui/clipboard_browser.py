@@ -1,23 +1,20 @@
 """Clipboard browser widget for displaying clipboard history."""
 
-from typing import List, Optional
+from typing import Optional
 
+import pyperclip
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QStandardItem, QStandardItemModel
 from PyQt6.QtWidgets import (
     QAbstractItemView,
-    QHeaderView,
     QListView,
     QMenu,
     QVBoxLayout,
     QWidget,
 )
 
-import pyperclip
-
 from copyqng.core.item_manager import get_item_manager
 from copyqng.core.tab_manager import get_tab_manager
-from copyqng.storage.models import ClipboardItem
 from copyqng.storage.repositories import ItemRepository
 from copyqng.utils.logger import get_logger
 

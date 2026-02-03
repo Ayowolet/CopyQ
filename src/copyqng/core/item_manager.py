@@ -9,14 +9,14 @@ This module provides high-level item management:
 - Max items enforcement
 """
 
-from datetime import datetime, timezone
-from typing import Dict, List, Optional, Set
+from datetime import UTC, datetime
+from typing import Any
 
 from copyqng.config.settings import get_settings
 from copyqng.core.tab_manager import get_tab_manager
 from copyqng.storage.models import ClipboardItem
 from copyqng.storage.repositories import ItemRepository, NoteRepository, TagRepository
-from copyqng.utils.content_detection import detect_content_types, is_sensitive_content
+from copyqng.utils.content_detection import ContentType, detect_content_types, is_sensitive_content
 from copyqng.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -32,12 +32,12 @@ class ItemManager:
 
     def add_item(
         self,
-        data: Dict[str, bytes],
-        tab_name: Optional[str] = None,
-        source_app: Optional[str] = None,
-        source_window_title: Optional[str] = None,
+        data: dict[str, bytes],
+        tab_name: str | None = None,
+        source_app: str | None = None,
+        source_window_title: str | None = None,
         auto_tag: bool = True,
-    ) -> Optional[ClipboardItem]:
+    ) -> ClipboardItem | None:
         """Add a new clipboard item.
 
         Args:
@@ -77,7 +77,7 @@ class ItemManager:
                 if recent.content_hash == content_hash:
                     logger.debug("duplicate_item_skipped", hash=content_hash[:8])
                     # Update accessed_at for LRU
-                    recent.accessed_at = datetime.now(timezone.utc)
+                    recent.accessed_at = datetime.now(UTC)
                     return None
 
             # Create item
@@ -116,7 +116,7 @@ class ItemManager:
         blocked_apps = self.settings.blocked_apps
         return app_name.lower() in [app.lower() for app in blocked_apps]
 
-    def _auto_tag_item(self, item: ClipboardItem, data: Dict[str, bytes]) -> None:
+    def _auto_tag_item(self, item: ClipboardItem, data: dict[str, bytes]) -> None:
         """Automatically tag item based on content detection.
 
         Args:
@@ -133,19 +133,21 @@ class ItemManager:
 
         # Check for sensitive content
         if is_sensitive_content(text_content):
-            content_types.add("sensitive")
+            content_types.add(ContentType.SENSITIVE)
 
         # Add tags
         with TagRepository() as tag_repo:
             for content_type in content_types:
-                tag_name = content_type.value if hasattr(content_type, "value") else str(content_type)
+                tag_name = (
+                    content_type.value if hasattr(content_type, "value") else str(content_type)
+                )
                 try:
                     tag_repo.add_tag(item.id, tag_name)
                     logger.debug("auto_tag_added", item_id=item.id, tag=tag_name)
                 except Exception as e:
                     logger.debug("auto_tag_failed", item_id=item.id, tag=tag_name, error=str(e))
 
-    def _enforce_max_items(self, tab: any) -> None:
+    def _enforce_max_items(self, tab: Any) -> None:
         """Enforce max items limit for a tab.
 
         Removes oldest non-pinned items if limit exceeded.
@@ -180,7 +182,7 @@ class ItemManager:
             if removed_count > 0:
                 logger.info("max_items_enforced", tab_name=tab.name, removed=removed_count)
 
-    def get_item(self, item_id: int) -> Optional[ClipboardItem]:
+    def get_item(self, item_id: int) -> ClipboardItem | None:
         """Get item by ID and update accessed_at.
 
         Args:
@@ -193,11 +195,11 @@ class ItemManager:
             item = repo.get_by_id(item_id, load_data=True)
             if item:
                 # Update LRU timestamp
-                item.accessed_at = datetime.now(timezone.utc)
+                item.accessed_at = datetime.now(UTC)
                 logger.debug("item_accessed", item_id=item_id)
             return item
 
-    def get_item_data(self, item_id: int, mime_type: Optional[str] = None) -> Dict[str, bytes]:
+    def get_item_data(self, item_id: int, mime_type: str | None = None) -> dict[str, bytes]:
         """Get item data content.
 
         Args:
@@ -212,14 +214,14 @@ class ItemManager:
 
     def search_items(
         self,
-        query: Optional[str] = None,
-        tab_name: Optional[str] = None,
-        tags: Optional[List[str]] = None,
-        mime_type: Optional[str] = None,
-        is_pinned: Optional[bool] = None,
-        is_favorite: Optional[bool] = None,
+        query: str | None = None,
+        tab_name: str | None = None,
+        tags: list[str] | None = None,
+        mime_type: str | None = None,
+        is_pinned: bool | None = None,
+        is_favorite: bool | None = None,
         limit: int = 100,
-    ) -> List[ClipboardItem]:
+    ) -> list[ClipboardItem]:
         """Search for items.
 
         Args:
@@ -367,7 +369,7 @@ class ItemManager:
                 logger.info("tag_removed_from_item", item_id=item_id, tag=tag)
             return removed
 
-    def get_item_tags(self, item_id: int) -> List[str]:
+    def get_item_tags(self, item_id: int) -> list[str]:
         """Get all tags for an item.
 
         Args:
@@ -398,7 +400,7 @@ class ItemManager:
         logger.info("note_added_to_item", item_id=item_id)
         return True
 
-    def get_item_notes(self, item_id: int) -> List[any]:
+    def get_item_notes(self, item_id: int) -> list[Any]:
         """Get all notes for an item.
 
         Args:
@@ -412,10 +414,10 @@ class ItemManager:
 
     def list_items_by_tab(
         self,
-        tab_name: Optional[str] = None,
-        limit: Optional[int] = None,
+        tab_name: str | None = None,
+        limit: int | None = None,
         offset: int = 0,
-    ) -> List[ClipboardItem]:
+    ) -> list[ClipboardItem]:
         """List items in a tab.
 
         Args:
@@ -440,7 +442,7 @@ class ItemManager:
 
 
 # Global item manager instance
-_item_manager: Optional[ItemManager] = None
+_item_manager: ItemManager | None = None
 
 
 def get_item_manager() -> ItemManager:

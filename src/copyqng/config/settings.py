@@ -9,7 +9,7 @@ This module provides centralized configuration management with support for:
 
 import os
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Optional
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -171,7 +171,7 @@ class Settings(BaseSettings):
     )
 
     # Keyboard Shortcuts
-    keyboard_shortcuts: Dict[str, str] = Field(
+    keyboard_shortcuts: dict[str, str] = Field(
         default_factory=lambda: {
             "show_window": "Cmd+Shift+V",
             "hide_window": "Escape",

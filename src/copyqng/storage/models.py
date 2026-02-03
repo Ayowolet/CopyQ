@@ -9,7 +9,7 @@ This module defines the database schema for:
 """
 
 from datetime import datetime
-from typing import List, Optional
+from typing import Optional
 
 from sqlalchemy import (
     Boolean,
@@ -54,7 +54,7 @@ class Tab(Base):
     )
 
     # Relationships
-    items: Mapped[List["ClipboardItem"]] = relationship(
+    items: Mapped[list["ClipboardItem"]] = relationship(
         "ClipboardItem", back_populates="tab", cascade="all, delete-orphan"
     )
 
@@ -90,13 +90,13 @@ class ClipboardItem(Base):
 
     # Relationships
     tab: Mapped["Tab"] = relationship("Tab", back_populates="items")
-    data: Mapped[List["ItemData"]] = relationship(
+    data: Mapped[list["ItemData"]] = relationship(
         "ItemData", back_populates="item", cascade="all, delete-orphan"
     )
-    tags: Mapped[List["ItemTag"]] = relationship(
+    tags: Mapped[list["ItemTag"]] = relationship(
         "ItemTag", back_populates="item", cascade="all, delete-orphan"
     )
-    notes: Mapped[List["ItemNote"]] = relationship(
+    notes: Mapped[list["ItemNote"]] = relationship(
         "ItemNote", back_populates="item", cascade="all, delete-orphan"
     )
 
@@ -142,7 +142,9 @@ class ItemData(Base):
     def __repr__(self) -> str:
         """String representation."""
         storage = "external" if self.is_external else "inline"
-        return f"<ItemData(id={self.id}, mime='{self.mime_type}', size={self.size_bytes}, {storage})>"
+        return (
+            f"<ItemData(id={self.id}, mime='{self.mime_type}', size={self.size_bytes}, {storage})>"
+        )
 
 
 class ItemTag(Base):

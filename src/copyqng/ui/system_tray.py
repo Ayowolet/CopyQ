@@ -1,8 +1,7 @@
 """System tray icon for CopyQ-NG."""
 
-from typing import Optional
 
-from PyQt6.QtGui import QAction, QIcon
+from PyQt6.QtGui import QAction
 from PyQt6.QtWidgets import QMenu, QSystemTrayIcon
 
 from copyqng.config.settings import get_settings

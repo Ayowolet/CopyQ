@@ -2,8 +2,9 @@
 
 import re
 import subprocess
+from collections.abc import Callable
 from enum import Enum
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Optional
 
 from copyqng.core.item_manager import get_item_manager
 from copyqng.security.sanitizer import sanitize_url
@@ -32,7 +33,7 @@ class Action:
         self,
         name: str,
         action_type: ActionType,
-        params: Optional[Dict[str, Any]] = None,
+        params: Optional[dict[str, Any]] = None,
     ) -> None:
         """Initialize action.
 
@@ -45,7 +46,7 @@ class Action:
         self.action_type = action_type
         self.params = params or {}
 
-    def execute(self, context: Dict[str, Any]) -> Any:
+    def execute(self, context: dict[str, Any]) -> Any:
         """Execute the action.
 
         Args:
@@ -66,7 +67,7 @@ class ActionExecutor:
         self.item_manager = get_item_manager()
 
         # Map action types to handlers
-        self.handlers: Dict[ActionType, Callable] = {
+        self.handlers: dict[ActionType, Callable] = {
             ActionType.SANITIZE_URL: self._sanitize_url,
             ActionType.FORMAT_CODE: self._format_code,
             ActionType.AUTO_TAG: self._auto_tag,
@@ -77,7 +78,7 @@ class ActionExecutor:
 
         logger.info("action_executor_initialized")
 
-    def execute_action(self, action: Action, context: Dict[str, Any]) -> Any:
+    def execute_action(self, action: Action, context: dict[str, Any]) -> Any:
         """Execute an action.
 
         Args:
@@ -111,7 +112,7 @@ class ActionExecutor:
             )
             return None
 
-    def _sanitize_url(self, params: Dict[str, Any], context: Dict[str, Any]) -> bool:
+    def _sanitize_url(self, params: dict[str, Any], context: dict[str, Any]) -> bool:
         """Sanitize URLs in clipboard item.
 
         Args:
@@ -154,7 +155,7 @@ class ActionExecutor:
 
         return False
 
-    def _format_code(self, params: Dict[str, Any], context: Dict[str, Any]) -> bool:
+    def _format_code(self, params: dict[str, Any], context: dict[str, Any]) -> bool:
         """Format code snippets.
 
         Args:
@@ -205,7 +206,7 @@ class ActionExecutor:
 
         return False
 
-    def _auto_tag(self, params: Dict[str, Any], context: Dict[str, Any]) -> bool:
+    def _auto_tag(self, params: dict[str, Any], context: dict[str, Any]) -> bool:
         """Automatically tag items based on content.
 
         Args:
@@ -242,7 +243,7 @@ class ActionExecutor:
 
         return False
 
-    def _send_to_app(self, params: Dict[str, Any], context: Dict[str, Any]) -> bool:
+    def _send_to_app(self, params: dict[str, Any], context: dict[str, Any]) -> bool:
         """Send item content to external application.
 
         Args:
@@ -283,7 +284,7 @@ class ActionExecutor:
 
         return False
 
-    def _run_command(self, params: Dict[str, Any], context: Dict[str, Any]) -> bool:
+    def _run_command(self, params: dict[str, Any], context: dict[str, Any]) -> bool:
         """Run a shell command.
 
         Args:
@@ -314,7 +315,7 @@ class ActionExecutor:
 
         return False
 
-    def _show_notification(self, params: Dict[str, Any], context: Dict[str, Any]) -> bool:
+    def _show_notification(self, params: dict[str, Any], context: dict[str, Any]) -> bool:
         """Show a system notification.
 
         Args:

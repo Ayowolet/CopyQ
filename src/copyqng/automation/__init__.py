@@ -1,6 +1,6 @@
 """Automation subsystem: event triggers and action execution."""
 
-from copyqng.automation.actions import ActionExecutor, Action, ActionType
+from copyqng.automation.actions import Action, ActionExecutor, ActionType
 from copyqng.automation.shortcuts import ShortcutManager, get_shortcut_manager
 from copyqng.automation.triggers import Trigger, TriggerEvent, TriggerManager, get_trigger_manager
 
