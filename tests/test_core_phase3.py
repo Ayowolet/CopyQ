@@ -63,7 +63,7 @@ def test_sensitive_content_detection():
     # Password
     assert is_sensitive_content("password: secret123") is True
 
-    # API key
+    # API key (fake test key)
     assert is_sensitive_content("api_key: FAKE_sk_test_1234567890abcdef") is True
 
     # Normal text
