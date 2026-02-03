@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import Optional
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Header
+from fastapi import FastAPI, HTTPException, Header, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 
 from copyqng.sync.server.models import (
@@ -15,6 +15,8 @@ from copyqng.sync.server.models import (
     SyncRequest,
     SyncResponse,
 )
+from copyqng.sync.server.websocket import get_connection_manager, websocket_endpoint
+from copyqng.sync.realtime.events import EventMessage, RealtimeEvent
 from copyqng.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -55,6 +57,11 @@ def create_app() -> FastAPI:
     async def health():
         """Health check endpoint."""
         return {"status": "healthy", "timestamp": datetime.now(timezone.utc).isoformat()}
+
+    @app.websocket("/ws/sync/{device_id}")
+    async def websocket_handler(websocket: WebSocket, device_id: str):
+        """WebSocket endpoint for real-time events."""
+        await websocket_endpoint(websocket, device_id)
 
     @app.post("/api/v1/devices/register", response_model=DeviceRegisterResponse)
     async def register_device(request: DeviceRegisterRequest):
@@ -149,6 +156,34 @@ def create_app() -> FastAPI:
             conflict=conflict,
         )
 
+        # Broadcast sync event via WebSocket
+        manager = get_connection_manager()
+        event = EventMessage(
+            type="event",
+            event_name=RealtimeEvent.SYNC_COMPLETED,
+            device_id=request.device_id,
+            data={
+                "entity_type": request.entity_type,
+                "entity_id": request.entity_id,
+                "operation": request.operation,
+                "server_version": server_version,
+            },
+        )
+        await manager.broadcast_event(event, exclude_device=request.device_id)
+
+        # Broadcast conflict event if detected
+        if conflict:
+            conflict_event = EventMessage(
+                type="event",
+                event_name=RealtimeEvent.CONFLICT_DETECTED,
+                device_id=request.device_id,
+                data={
+                    "entity_type": request.entity_type,
+                    "entity_id": request.entity_id,
+                },
+            )
+            await manager.broadcast_event(conflict_event)
+
         return SyncResponse(
             success=True,
             entity_id=request.entity_id,
@@ -197,6 +232,24 @@ def create_app() -> FastAPI:
             since_version=since_version,
         )
 
+        # Emit pull completion event (for monitoring/tracking)
+        if items:
+            manager = get_connection_manager()
+            pull_event = EventMessage(
+                type="event",
+                event_name=RealtimeEvent.SYNC_COMPLETED,
+                device_id=request.device_id,
+                data={
+                    "entity_type": request.entity_type,
+                    "operation": "pull",
+                    "items_count": len(items),
+                    "since_version": since_version,
+                    "latest_version": latest_version,
+                },
+            )
+            # Send only to the requesting device (not a broadcast)
+            await manager.send_to_device(request.device_id, pull_event)
+
         return SyncPullResponse(items=items, latest_version=latest_version)
 
     @app.get("/api/v1/devices")
@@ -226,6 +279,58 @@ def create_app() -> FastAPI:
         logger.info("device_unregistered", device_id=device_id)
 
         return {"success": True, "device_id": device_id}
+
+    @app.get("/api/v1/devices/presence")
+    async def get_presence(authorization: Optional[str] = Header(None)):
+        """Get presence information for all devices.
+
+        Returns:
+            Presence information for all devices
+        """
+        manager = get_connection_manager()
+        presence_data = manager.presence_tracker.get_all_presence()
+
+        # Convert datetime to ISO format
+        serializable_presence = {}
+        for device_id, info in presence_data.items():
+            serializable_presence[device_id] = {
+                "device_id": info["device_id"],
+                "status": info["status"],
+                "connection_count": info["connection_count"],
+                "connected_at": info["connected_at"].isoformat(),
+                "last_seen_at": info["last_seen_at"].isoformat(),
+            }
+
+        return {
+            "presence": serializable_presence,
+            "online_count": len(manager.presence_tracker.get_online_devices()),
+        }
+
+    @app.get("/api/v1/devices/{device_id}/presence")
+    async def get_device_presence(
+        device_id: str, authorization: Optional[str] = Header(None)
+    ):
+        """Get presence information for a specific device.
+
+        Args:
+            device_id: Device ID
+
+        Returns:
+            Device presence information
+        """
+        manager = get_connection_manager()
+        status = manager.presence_tracker.get_device_status(device_id)
+
+        if not status:
+            raise HTTPException(status_code=404, detail="Device presence not found")
+
+        return {
+            "device_id": status["device_id"],
+            "status": status["status"],
+            "connection_count": status["connection_count"],
+            "connected_at": status["connected_at"].isoformat(),
+            "last_seen_at": status["last_seen_at"].isoformat(),
+        }
 
     return app
 

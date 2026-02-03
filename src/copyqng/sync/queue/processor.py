@@ -43,6 +43,7 @@ class SyncQueueProcessor:
         queue_manager: Optional[SyncQueueManager] = None,
         batch_size: int = 10,
         interval_seconds: float = 5.0,
+        event_callback: Optional[Callable[[str, dict], None]] = None,
     ):
         """Initialize sync queue processor.
 
@@ -52,11 +53,13 @@ class SyncQueueProcessor:
             queue_manager: SyncQueueManager instance (creates default if None)
             batch_size: Number of items to process per batch
             interval_seconds: Seconds to wait between processing batches
+            event_callback: Optional callback for queue events (event_name, data)
         """
         self.sync_handler = sync_handler
         self.queue_manager = queue_manager or SyncQueueManager()
         self.batch_size = batch_size
         self.interval_seconds = interval_seconds
+        self.event_callback = event_callback
 
         self._running = False
         self._task: Optional[asyncio.Task] = None
@@ -171,6 +174,18 @@ class SyncQueueProcessor:
                         entity_type=item.entity_type,
                         entity_id=item.entity_id,
                     )
+
+                    # Emit success event
+                    if self.event_callback:
+                        await self._emit_event(
+                            "sync_queue_item_completed",
+                            {
+                                "entity_type": item.entity_type,
+                                "entity_id": item.entity_id,
+                                "operation": item.operation,
+                                "priority": item.priority,
+                            },
+                        )
                 else:
                     # Mark as failed (will retry)
                     self.queue_manager.mark_failed(
@@ -178,6 +193,19 @@ class SyncQueueProcessor:
                         error="Sync handler returned False",
                         retry=True,
                     )
+
+                    # Emit failure event
+                    if self.event_callback:
+                        await self._emit_event(
+                            "sync_queue_item_failed",
+                            {
+                                "entity_type": item.entity_type,
+                                "entity_id": item.entity_id,
+                                "operation": item.operation,
+                                "error": "Sync handler returned False",
+                                "retry_count": item.retry_count,
+                            },
+                        )
 
             except Exception as e:
                 # Mark as failed with error
@@ -194,6 +222,38 @@ class SyncQueueProcessor:
                     error=str(e),
                     error_type=type(e).__name__,
                 )
+
+                # Emit error event
+                if self.event_callback:
+                    await self._emit_event(
+                        "sync_queue_item_failed",
+                        {
+                            "entity_type": item.entity_type,
+                            "entity_id": item.entity_id,
+                            "operation": item.operation,
+                            "error": f"{type(e).__name__}: {str(e)}",
+                            "retry_count": item.retry_count,
+                        },
+                    )
+
+    async def _emit_event(self, event_name: str, data: dict) -> None:
+        """Emit event via callback.
+
+        Args:
+            event_name: Event name
+            data: Event data
+        """
+        try:
+            if asyncio.iscoroutinefunction(self.event_callback):
+                await self.event_callback(event_name, data)
+            else:
+                self.event_callback(event_name, data)
+        except Exception as e:
+            logger.error(
+                "event_callback_error",
+                event_name=event_name,
+                error=str(e),
+            )
 
     def is_running(self) -> bool:
         """Check if processor is running.
