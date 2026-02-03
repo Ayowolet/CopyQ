@@ -32,6 +32,13 @@ def main() -> int:
             debug=settings.debug,
         )
 
+        # Check for GUI launch
+        if len(sys.argv) > 1 and sys.argv[1] == "--gui":
+            # Launch GUI
+            from copyqng.ui.main_window import run_gui
+
+            return run_gui()
+
         # Check if we should run REPL or CLI
         if len(sys.argv) == 1:
             # No arguments - run REPL

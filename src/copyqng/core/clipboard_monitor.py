@@ -169,6 +169,21 @@ class ClipboardMonitor:
 
         return data, metadata
 
+    def has_clipboard_changed(self) -> bool:
+        """Check if clipboard has changed since last check.
+
+        Returns:
+            True if changed, False otherwise
+        """
+        data, _ = self.get_clipboard_data()
+        current_hash = self._calculate_hash(data)
+
+        if current_hash != self._last_hash:
+            self._last_hash = current_hash
+            return True
+
+        return False
+
     def _get_basic_clipboard(self) -> Dict[str, bytes]:
         """Get basic clipboard content using pyperclip.
 
