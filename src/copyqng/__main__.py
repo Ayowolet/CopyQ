@@ -1,8 +1,8 @@
 """Main entry point for CopyQ-NG application."""
 
 import sys
-from pathlib import Path
 
+from copyqng.cli import cli, run_repl
 from copyqng.config.settings import get_settings
 from copyqng.utils.logger import configure_logging, get_logger
 
@@ -32,27 +32,18 @@ def main() -> int:
             debug=settings.debug,
         )
 
-        # TODO: Launch GUI or CLI based on arguments
-        print(f"CopyQ-NG v{settings.app_version}")
-        print("Sprint 1 - Foundation Complete!")
-        print()
-        print("Configuration:")
-        print(f"  Database: {settings.get_database_path()}")
-        print(f"  Data Directory: {settings.get_external_data_path()}")
-        print(f"  Config Directory: {settings.get_config_dir()}")
-        print(f"  Max Items: {settings.max_items}")
-        print(f"  Theme: {settings.theme}")
-        print(f"  Log Level: {settings.log_level}")
-        print()
-        print("Status:")
-        print("  ✓ Configuration system working")
-        print("  ✓ Logging infrastructure ready")
-        print("  ✓ Dependencies installed")
-        print()
-        print("Next: Implement Phase 2 (Data Storage Layer)")
-
-        logger.info("copyqng_initialization_complete")
-        return 0
+        # Check if we should run REPL or CLI
+        if len(sys.argv) == 1:
+            # No arguments - run REPL
+            run_repl()
+            return 0
+        else:
+            # Run CLI command
+            try:
+                cli(obj={})
+                return 0
+            except SystemExit as e:
+                return e.code if e.code else 0
 
     except KeyboardInterrupt:
         logger.info("copyqng_interrupted_by_user")
